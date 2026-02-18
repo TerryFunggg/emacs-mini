@@ -90,6 +90,15 @@
      "Insert: "
      (directory-files my-temp-dir nil directory-files-no-dot-files-regexp)))))
 
+(defun my-func/copy-current-file-path ()
+  "Copy current file as full path"
+  (interactive)
+  (if (buffer-file-name)
+      (progn
+        (kill-new (buffer-file-name))
+        (message "Copied: %s" (buffer-file-name)))
+    (message "Buffer is not visiting a file")))
+
 (defun my/eshell-popup ()
   "Open eshell in a bottom window taking 25% of frame height."
   (interactive)
