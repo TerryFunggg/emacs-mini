@@ -13,3 +13,6 @@
 [submodule "extra/catppuccin"]
 	path = extra/catppuccin
 	url = https://github.com/catppuccin/emacs.git
+[submodule "extra/moe-theme"]
+	path = extra/moe-theme
+	url = https://github.com/kuanyui/moe-theme.el.git
