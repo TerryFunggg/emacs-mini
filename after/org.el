@@ -16,8 +16,8 @@
       org-agenda-span                 'week
       org-agenda-custom-commands      nil
       ;; Refile
-      org-refile-targets          '((org-agenda-files :maxlevel . 4)
-                                    (nil :maxlevel . 4))
+      org-refile-targets          '((org-agenda-files :maxlevel . 5)
+                                    (nil :maxlevel . 5))
       org-refile-use-outline-path 'file
       org-outline-path-complete-in-steps nil
       org-refile-allow-creating-parent-nodes 'confirm
@@ -40,13 +40,16 @@
 ;; ── Tags keywords  ───────────────────────────────────────────────
 (setq org-tag-alist
       '(("@work" . ?w)
-        ("@project" . ?p)
+        ("project" . ?p)
         ("@me" . ?m)
         ("@code" . ?c)
         ("@book" . ?b)
         ("@website" . ?i)
         ("@podcast" . ?d)
-        ("@video" . ?v)))
+        ("@video" . ?v)
+        ("goal" . ?g)))
+
+(setq org-tags-exclude-from-inheritance '("goal" "project"))
 
 
 ;; ── Capture templates ────────────────────────────────────────────────────
@@ -57,18 +60,34 @@
          "* TODO %?\n  %U\n" :prepend t)
         ("i" "Inbox + link" entry 
          (file "~/org/gtd/inbox.org")
-         "* TODO %?\n  %U\n  %a" :prepend t)))
+         "* TODO %?\n  %U\n  %a" :prepend t)
+        ("g" "Goal" entry
+         (file+headline "~/org/gtd/inbox.org" "Goals")
+         "* %^{Goal} [/] :goal:\n  %?")
+        ("p" "Project" entry
+         (file+headline "~/org/gtd/inbox.org" "Goals")
+         "* PROJ %^{Project} [/] :project:\n  %?")
+        ("t" "Task" entry
+         (file+headline "~/org/gtd/inbox.org" "Goals")
+         "* TODO %?\n  %U")
+        ("s" "Subtask" entry
+         (file+headline "~/org/gtd/inbox.org" "Goals")
+         "* TODO %?\n  %U")))
 
 
 ;; ── Agenda templates ────────────────────────────────────────────────────
+(setq org-stuck-projects '("/PROJ" ("NEXT") nil ""))
+
 (setq org-agenda-custom-commands
       '(("p" "Today + Next actions"
          ((agenda "" ((org-agenda-span 'day)
                        (org-deadline-warning-days 7)))
-          (todo "PROJ"
-                ((org-agenda-overriding-header "Active projects")))
           (todo "NEXT"
-                ((org-agenda-overriding-header "Next actions")))
+                ((org-agenda-overriding-header "Next actions")
+                 (org-agenda-prefix-format "  %-26.26(my/org-parent-heading) ")))
+          (todo "PROJ"
+                ((org-agenda-overriding-header "Active projects")
+                 (org-agenda-prefix-format "  %-12.12(my/org-parent-heading) ")))
           (todo "TODO"
                 ((org-agenda-overriding-header "TODO")
                  (org-agenda-skip-function
@@ -99,6 +118,8 @@
                            (0 (prog1 () (compose-region (match-beginning 1)
                                                         (match-end 1) "•"))))))
 
+;; ── functions  ─────────────────────────────────────────────────────────────
+
 (defun my/org-inbox ()
   (interactive)
   (find-file (expand-file-name "gtd/inbox.org" org-directory)))
@@ -107,7 +128,14 @@
   (interactive)
   (org-agenda nil "p"))
 
-
+(defun my/org-parent-heading ()
+  "Cleaned name of the entry's parent heading, for agenda prefixes."
+  (save-excursion
+    (if (org-up-heading-safe)
+        (org-link-display-format
+         (replace-regexp-in-string " \\[[0-9%/]*\\]" ""
+                                   (nth 4 (org-heading-components))))
+      "")))
 ;; Quick access to common files
 (global-set-key (kbd "C-c C-c") 'my/org-inbox)
 
@@ -121,7 +149,6 @@
               (flyspell-mode 1))
             ;; Better electric pairs in src blocks
             (electric-pair-local-mode -1)))
-
 
 ;; ── Keybindings ──────────────────────────────────────────────────────────
 (global-set-key (kbd "C-c a")   #'org-agenda)

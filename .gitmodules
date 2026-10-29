@@ -16,3 +16,6 @@
 [submodule "extra/moe-theme"]
 	path = extra/moe-theme
 	url = https://github.com/kuanyui/moe-theme.el.git
+[submodule "extra/go-mode"]
+	path = extra/go-mode
+	url = https://github.com/dominikh/go-mode.el.git
