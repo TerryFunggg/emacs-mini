@@ -19,3 +19,6 @@
 [submodule "extra/go-mode"]
 	path = extra/go-mode
 	url = https://github.com/dominikh/go-mode.el.git
+[submodule "extra/corfu"]
+	path = extra/corfu
+	url = https://github.com/minad/corfu.git

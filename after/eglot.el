@@ -1,28 +1,10 @@
-;; compay configs
-(require 'company)
+(require 'corfu)
+(setq corfu-auto t
+      corfu-auto-delay 0.1
+      corfu-auto-prefix 1
+      corfu-preview-current nil)
 
-(setq company-idle-delay               0.1
-      company-minimum-prefix-length      1
-      company-tooltip-align-annotations  t
-      company-tooltip-limit             12
-      company-tooltip-flip-when-above    t
-      company-dabbrev-ignore-case        t
-)
-(global-company-mode 1)
-
-;; Popup keys
-(with-eval-after-load 'company
-  (define-key company-active-map (kbd "C-n") #'company-select-next)
-  (define-key company-active-map (kbd "C-p") #'company-select-previous)
-  (define-key company-active-map (kbd "<tab>") #'company-complete-common))
-
-;; Disable company in shells, terminals, REPLs, eshell, etc.
-(dolist (hook '(eshell-mode-hook
-                shell-mode-hook
-                inferior-python-mode-hook
-                log-
-                log-edit-mode-hook))
-  (add-hook hook (lambda () (company-mode -1))))
+(global-corfu-mode)
 
 ;; eglot configs
 (require 'eglot)
@@ -38,16 +20,9 @@
       eglot-autoshutdown t
       )
 
-(setq eglot-inlay-hints-mode t)
+(setq eglot-inlay-hints-mode t
+      eglot-stay-out-of '(company))
 
-(setq company-backends
-      '((company-capf
-         company-dabbrev
-         company-dabbrev-code
-         company-files
-         company-keywords)))
-
-(add-to-list 'eglot-stay-out-of 'company-backends)
 
 (with-eval-after-load 'eglot
   (define-key eglot-mode-map (kbd "M-.")     #'xref-find-definitions)
